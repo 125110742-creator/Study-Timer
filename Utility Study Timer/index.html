@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Timer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 16px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input {
+            font-size: 18px;
+            padding: 8px;
+            width: 80px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #4a90a4;
+            color: white;
+        }
+
+        button:hover {
+            background-color: #3a7a8f;
+        }
+
+        #display {
+            font-size: 64px;
+            font-weight: bold;
+            margin: 30px 0 10px;
+            letter-spacing: 4px;
+        }
+
+        #message {
+            font-size: 18px;
+            color: #2a7a2a;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Study Timer</h1>
+
+    <label for="minutes">Study time (minutes):</label>
+    <input type="number" id="minutes" min="1" max="120" value="25">
+
+    <button id="startBtn">Start</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="resetBtn">Reset</button>
+
+    <div id="display">00:00</div>
+
+    <p id="message"></p>
+
+    <script>
+        const minutesInput = document.getElementById('minutes');
+        const startBtn = document.getElementById('startBtn');
+        const display = document.getElementById('display');
+        const message = document.getElementById('message');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let totalSeconds = 0;
+        let timerInterval = null;
+        let isPaused = false;
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            const displayMins = String(mins).padStart(2, '0');
+            const displaySecs = String(secs).padStart(2, '0');
+            return displayMins + ':' + displaySecs;
+        }
+
+        function countdown() {
+            totalSeconds--;
+            display.textContent = formatTime(totalSeconds);
+
+            if (totalSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                message.textContent = 'Time is up! Great work!';
+            }
+        }
+
+        startBtn.addEventListener('click', function() {
+            const minutes = parseInt(minutesInput.value);
+
+            if (isNaN(minutes) || minutes <= 0) {
+                message.textContent = 'Please enter a valid number of minutes.';
+                return;
+            }
+
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+            }
+
+            message.textContent = '';
+            isPaused = false;
+            pauseBtn.textContent = 'Pause';
+            totalSeconds = minutes * 60;
+            display.textContent = formatTime(totalSeconds);
+            timerInterval = setInterval(countdown, 1000);
+        });
+
+        pauseBtn.addEventListener('click', function() {
+            if (timerInterval === null && !isPaused) {
+                return;
+            }
+
+            if (isPaused) {
+                timerInterval = setInterval(countdown, 1000);
+                isPaused = false;
+                pauseBtn.textContent = 'Pause';
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isPaused = true;
+                pauseBtn.textContent = 'Resume';
+            }
+        });
+
+        resetBtn.addEventListener('click', function() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            totalSeconds = 0;
+            isPaused = false;
+            display.textContent = '00:00';
+            message.textContent = '';
+            pauseBtn.textContent = 'Pause';
+            minutesInput.value = 25;
+        });
+    </script>
+</body>
+</html>
